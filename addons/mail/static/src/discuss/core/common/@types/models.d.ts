@@ -1,0 +1,69 @@
+declare module "models" {
+    import { ChannelMember as ChannelMemberClass } from "@mail/discuss/core/common/channel_member_model";
+    import { DiscussChannel as DiscussChannelClass } from "@mail/discuss/core/common/discuss_channel_model";
+
+    export interface ChannelMember extends ChannelMemberClass {}
+    export interface DiscussChannel extends DiscussChannelClass, Thread {}
+
+    export interface MailGuest {
+        channelMembers: ChannelMember[];
+    }
+    export interface Message {
+        channel_id: DiscussChannel;
+        channelMemberHaveSeen: Readonly<ChannelMember[]>;
+        hasEveryoneSeen: boolean|undefined;
+        hasNewMessageSeparator: boolean;
+        hasSomeoneFetched: boolean|undefined;
+        hasSomeoneSeen: boolean|undefined;
+        isMessagePreviousToLastSelfMessageSeenByEveryone: boolean;
+        linkedSubChannel: DiscussChannel;
+        openLinkedSubChannel: () => Promise<void>;
+        showSeenIndicator: (thread: Thread) => boolean;
+        threadAsFirstUnread: Thread;
+    }
+    export interface ResPartner {
+        channelMembers: ChannelMember[];
+    }
+    export interface Store {
+        channel_types_with_seen_infos: string[];
+        channelIdsFetchingDeferred: Map<number, Deferred>;
+        createGroupChat: (param0: { default_display_mode: string, partners_to: number[], name: string }) => Promise<DiscussChannel>;
+        "discuss.channel": StaticMailRecord<DiscussChannel, typeof DiscussChannelClass>;
+        "discuss.channel.member": StaticMailRecord<ChannelMember, typeof ChannelMemberClass>;
+        fetchChannel: (channelId: number) => Promise<void>;
+        getRecentChatPartnerIds: () => number[];
+        onlineMemberStatuses: Readonly<string[]>;
+        sortMembers: (m1: ChannelMember, m2: ChannelMember) => number;
+        startChat: (partnerIds: number[]) => Promise<void>;
+        updateBusSubscription: (() => unknown) & { cancel: () => void };
+    }
+    export interface Thread {
+        avatar_cache_key: string;
+        channel: DiscussChannel;
+        channel_name_member_ids: ChannelMember[];
+        computeCorrespondent: () => ChannelMember;
+        correspondent: ChannelMember;
+        correspondentCountry: Country;
+        correspondents: Readonly<ChannelMember[]>;
+        executeCommand: (command: unknown, body: string) => Promise<void>;
+        firstUnreadMessage: Message;
+        group_ids: ResGroups[];
+        has_mail_thread: boolean | undefined;
+        leaveChannel: () => Promise<void>;
+        leaveChannelProcess: () => Promise<void>;
+        leaveChannelRpc: () => Promise<void>;
+        markedAsUnread: boolean;
+        markingAsRead: boolean;
+        markReadSequential: () => Promise<any>;
+        name: string;
+        scrollUnread: boolean;
+        self_member_id: ChannelMember;
+        showCorrespondentCountry: Readonly<boolean>;
+        showUnreadBanner: Readonly<boolean>;
+    }
+
+    export interface Models {
+        "discuss.channel": DiscussChannel;
+        "discuss.channel.member": ChannelMember;
+    }
+}

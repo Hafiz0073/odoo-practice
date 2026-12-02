@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="discuss.CallDeviceSelect">
+        <Dropdown
+            onStateChanged.bind="openSelect"
+            disabled="!isPermissionGranted(props.kind)"
+            openOnMouseEnter="false"
+        >
+            <button
+                t-if="isPermissionGranted(props.kind)"
+                class="o-mail-DeviceSelect-button btn btn-secondary cursor-pointer border-1 border-secondary align-items-center d-flex w-100 mw-100 shadow-sm o-dropdown--no-caret overflow-hidden text-reset"
+                t-att-data-kind="props.kind"
+                t-attf-class="{{ props.roundedType === 'pill' ? 'rounded-pill' : 'rounded' }}"
+             >
+                <i t-if="props.icon" t-att-class="props.icon"/>
+                <span
+                    class="pe-2 d-inline-block text-truncate flex-grow-1 min-w-0"
+                    t-attf-class="{{ props.icon ? 'ps-2' : '' }}"
+                    t-esc="selectLabel || BROWSER_DEFAULT"/>
+                <span t-attf-class="oi smaller {{state.isSelectOpen ? 'oi-chevron-up': 'oi-chevron-down'}}"/>
+            </button>
+            <button
+                t-else=""
+                class="o-mail-DeviceSelect-button btn btn-secondary cursor-pointer border-1 border-secondary align-items-center d-flex w-100 mw-100 shadow-sm o-dropdown--no-caret text-reset"
+                t-att-data-kind="props.kind"
+                t-attf-class="{{ props.roundedType === 'pill' ? 'rounded-pill' : 'rounded' }}"
+                t-on-pointerdown.prevent="() => this.showPermissionDialog(props.kind)"
+                t-on-keydown="this.handlePermissionKeydown"
+            >
+                <i t-if="props.icon" t-att-class="props.icon"/>
+                <span
+                    class="d-inline-block text-truncate flex-grow-1 min-w-0"
+                    t-attf-class="{{ props.icon ? 'ps-2' : '' }}"
+                >
+                    <t t-esc="PERMISSION_NEEDED"/>
+                </span>
+            </button>
+            <t t-set-slot="content">
+                <DropdownItem t-if="!isBrowserChrome or props.kind === 'videoinput'" onSelected="(ev) => this.onSelectAudioDevice(ev)">
+                    <i class="fa fa-check me-2" t-if="isSelected()"/>
+                    <span t-esc="BROWSER_DEFAULT"/>
+                </DropdownItem>
+                <t t-foreach="state.userDevices" t-as="device" t-key="device_index">
+                    <DropdownItem t-if="device.kind === props.kind" onSelected="(ev) => this.onSelectAudioDevice(ev, { device })">
+                        <i t-if="isSelected(device.deviceId)" class="fa fa-check me-2"/>
+                        <span t-esc="device.label || 'device ' + device_index"/>
+                    </DropdownItem>
+                </t>
+            </t>
+        </Dropdown>
+    </t>
+
+</templates>
